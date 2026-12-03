@@ -104,9 +104,14 @@ hooks.Filters.ENV_PATCHES.add_item(
         "mfe-env-config-runtime-definitions",
         f"""
 // --- Colores personalizados EMI (todos los MFEs) ---
-MFE_CONFIG['PRIMARY_COLOR']   = '{config['defaults']['PRIMARY_COLOR']}';
-MFE_CONFIG['SECONDARY_COLOR'] = '{config['defaults']['ACCENT_COLOR']}';
-MFE_CONFIG['HIGHLIGHT_COLOR'] = '{config['defaults']['HIGHLIGHT_COLOR']}';
+// En las apps de frontend-base (Verawood: instructor-dashboard, notifications)
+// MFE_CONFIG no existe y el shim de compatibilidad no atrapa errores: sin esta
+// guarda, el ReferenceError deja la app en blanco.
+if (typeof MFE_CONFIG !== 'undefined') {{
+  MFE_CONFIG['PRIMARY_COLOR']   = '{config['defaults']['PRIMARY_COLOR']}';
+  MFE_CONFIG['SECONDARY_COLOR'] = '{config['defaults']['ACCENT_COLOR']}';
+  MFE_CONFIG['HIGHLIGHT_COLOR'] = '{config['defaults']['HIGHLIGHT_COLOR']}';
+}}
 """
     )
 )
