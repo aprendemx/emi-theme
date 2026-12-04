@@ -1,0 +1,79 @@
+## EMI · Video del home (debajo del hero).
+## Bandera: llave EMI_HOME_VIDEO en Site Configuration (admin de Django).
+## Sin la llave, o con "url" vacío, este partial no genera HTML -> home idéntico al actual.
+##
+## Ejemplo de valor en Site Configuration:
+## "EMI_HOME_VIDEO": {
+##   "url": "https://files.prueba-emi.aprende.gob.mx/emi-public/home/home.mp4",
+##   "poster": "https://files.prueba-emi.aprende.gob.mx/emi-public/home/poster.jpg",
+##   "captions": "https://files.prueba-emi.aprende.gob.mx/emi-public/home/home.es.vtt",
+##   "title": "Conoce la Escuela Mexicana de Inglés"
+## }
+<%page expression_filter="h"/>
+<%!
+from django.utils.translation import gettext as _
+from openedx.core.djangoapps.site_configuration import helpers as configuration_helpers
+%>
+<%
+    _raw = configuration_helpers.get_value('EMI_HOME_VIDEO', None)
+    home_video = _raw if isinstance(_raw, dict) else {}
+    video_url = (home_video.get('url') or '').strip()
+    poster_url = (home_video.get('poster') or '').strip()
+    captions_url = (home_video.get('captions') or '').strip()
+    visible_title = (home_video.get('title') or '').strip()
+    aria_title = visible_title or _('Video de presentación')
+%>
+% if video_url:
+<style>
+  .emi-home-video { padding: 2.5rem 1rem; }
+  .emi-home-video__inner { max-width: 960px; margin: 0 auto; }
+  .emi-home-video__title { margin: 0 0 1rem; text-align: center; }
+  .emi-home-video__player {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;   /* reserva el espacio antes de cargar: evita layout shift */
+    background: #000;
+    border-radius: 8px;
+  }
+</style>
+
+<section class="emi-home-video" id="emi-home-video" aria-label="${aria_title}">
+  <div class="emi-home-video__inner">
+    % if visible_title:
+    <h2 class="emi-home-video__title">${visible_title}</h2>
+    % endif
+    <video
+      class="emi-home-video__player"
+      controls
+      preload="metadata"
+      playsinline
+      % if poster_url:
+      poster="${poster_url}"
+      % endif
+      % if captions_url:
+      crossorigin="anonymous"
+      % endif
+    >
+      <source src="${video_url}" type="video/mp4">
+      % if captions_url:
+      <track kind="captions" src="${captions_url}" srclang="es" label="Español" default>
+      % endif
+      ${_('Tu navegador no puede reproducir este video.')}
+    </video>
+  </div>
+</section>
+
+<script>
+  // Respaldo: si el MP4 no carga (404, borrado, error de red), se quita la sección
+  // y el home queda como estaba.
+  (function () {
+    var section = document.getElementById('emi-home-video');
+    if (!section) { return; }
+    var source = section.querySelector('source');
+    if (source) {
+      source.addEventListener('error', function () { section.remove(); });
+    }
+  })();
+</script>
+% endif
