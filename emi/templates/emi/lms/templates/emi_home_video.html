@@ -1,14 +1,21 @@
 ## EMI · Video del home (debajo del hero).
 ## Bandera: llave EMI_HOME_VIDEO en Site Configuration (admin de Django).
 ## Sin la llave, o con "url" vacío, este partial no genera HTML -> home idéntico al actual.
+## Después de cambiar la llave: reiniciar lms (caché de Site por proceso) y esperar/vaciar
+## el caché de visitantes sin sesión (cache_if_anonymous).
 ##
 ## Ejemplo de valor en Site Configuration:
 ## "EMI_HOME_VIDEO": {
 ##   "url": "https://files.prueba-emi.aprende.gob.mx/emi-public/home/home.mp4",
 ##   "poster": "https://files.prueba-emi.aprende.gob.mx/emi-public/home/poster.jpg",
 ##   "captions": "https://files.prueba-emi.aprende.gob.mx/emi-public/home/home.es.vtt",
-##   "title": "Conoce la Escuela Mexicana de Inglés"
+##   "title": "Conoce EMI",
+##   "subtitle": "Descubre cómo funciona la plataforma",
+##   "description": "En este video te mostramos cómo empezar a estudiar inglés a tu ritmo."
 ## }
+##
+## El encabezado reutiliza las clases del bloque "Cursos" de index.html
+## (welcome-section, welcome-row, title-separator, welcome-text), para que se vea igual.
 <%page expression_filter="h"/>
 <%!
 from django.utils.translation import gettext as _
@@ -20,47 +27,73 @@ from openedx.core.djangoapps.site_configuration import helpers as configuration_
     video_url = (home_video.get('url') or '').strip()
     poster_url = (home_video.get('poster') or '').strip()
     captions_url = (home_video.get('captions') or '').strip()
-    visible_title = (home_video.get('title') or '').strip()
-    aria_title = visible_title or _('Video de presentación')
+    title = (home_video.get('title') or '').strip()
+    subtitle = (home_video.get('subtitle') or '').strip()
+    description = (home_video.get('description') or '').strip()
+    aria_title = title or _('Video de presentación')
 %>
 % if video_url:
 <style>
-  .emi-home-video { padding: 2.5rem 1rem; }
-  .emi-home-video__inner { max-width: 960px; margin: 0 auto; }
-  .emi-home-video__title { margin: 0 0 1rem; text-align: center; }
+  .emi-home-video__player-wrap {
+    max-width: 960px;
+    margin: 0 auto;
+  }
   .emi-home-video__player {
     display: block;
     width: 100%;
     height: auto;
     aspect-ratio: 16 / 9;   /* reserva el espacio antes de cargar: evita layout shift */
     background: #000;
-    border-radius: 8px;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
   }
 </style>
 
-<section class="emi-home-video" id="emi-home-video" aria-label="${aria_title}">
-  <div class="emi-home-video__inner">
-    % if visible_title:
-    <h2 class="emi-home-video__title">${visible_title}</h2>
-    % endif
-    <video
-      class="emi-home-video__player"
-      controls
-      preload="metadata"
-      playsinline
-      % if poster_url:
-      poster="${poster_url}"
+<section id="emi-home-video" class="emi-home-video" aria-label="${aria_title}">
+  <div class="row mb-3 desktop-margin-4rem" style="margin-top: 3rem !important; margin-bottom: 3rem !important; margin-left: 4rem; margin-right: 4rem;">
+    <div class="col-12">
+
+      % if title:
+      <div class="welcome-section">
+        <div class="welcome-row">
+          <h1 style="color: #9b2247;">${title}</h1>
+          % if subtitle or description:
+          <span class="title-separator"></span>
+          <div class="welcome-text">
+            % if subtitle:
+            <p><strong>${subtitle}</strong></p>
+            % endif
+            % if description:
+            <p>${description}</p>
+            % endif
+          </div>
+          % endif
+        </div>
+      </div>
       % endif
-      % if captions_url:
-      crossorigin="anonymous"
-      % endif
-    >
-      <source src="${video_url}" type="video/mp4">
-      % if captions_url:
-      <track kind="captions" src="${captions_url}" srclang="es" label="Español" default>
-      % endif
-      ${_('Tu navegador no puede reproducir este video.')}
-    </video>
+
+      <div class="emi-home-video__player-wrap" style="margin-top: 2rem;">
+        <video
+          class="emi-home-video__player"
+          controls
+          preload="metadata"
+          playsinline
+          % if poster_url:
+          poster="${poster_url}"
+          % endif
+          % if captions_url:
+          crossorigin="anonymous"
+          % endif
+        >
+          <source src="${video_url}" type="video/mp4">
+          % if captions_url:
+          <track kind="captions" src="${captions_url}" srclang="es" label="Español" default>
+          % endif
+          ${_('Tu navegador no puede reproducir este video.')}
+        </video>
+      </div>
+
+    </div>
   </div>
 </section>
 
