@@ -828,3 +828,13 @@ a.footerEMI-btn:hover {
   text-decoration: underline !important;
   background: transparent !important;
 }
+/* Banda de Recursos: en anchos medianos, mantener la frase fuera de la foto (35% izquierdo) */
+@media (min-width: 768px) and (max-width: 1679.98px) {
+  #parrafo_download {
+    padding-left: 37%;
+    justify-content: flex-end !important;
+  }
+  #parrafo_download .banner-download {
+    text-align: right !important;
+  }
+}
